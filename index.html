@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  >
+  <title>CK AI Prediction</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase (Compat v10 only) -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-database-compat.js"></script>
+
+  <style>
+    /* ===== ULTRA PREMIUM DESIGN SYSTEM ===== */
+    :root {
+      /* Core Colors */
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #0f0f1a;
+      --bg-tertiary: #1a1a2e;
+
+      /* Glass & Surfaces */
+      --glass-primary: rgba(255, 255, 255, 0.03);
+      --glass-secondary: rgba(255, 255, 255, 0.07);
+      --glass-tertiary: rgba(255, 255, 255, 0.12);
+
+      /* Borders & Strokes */
+      --border-primary: rgba(255, 255, 255, 0.08);
+      --border-secondary: rgba(255, 255, 255, 0.12);
+      --border-accent: rgba(79, 172, 254, 0.5);
+
+      /* Typography */
+      --text-primary: #ffffff;
+      --text-secondary: #b8c5d6;
+      --text-muted: #6b7280;
+      --text-accent: #4facfe;
+
+      /* Status Colors */
+      --success: #00ffa3;
+      --success-bg: rgba(0, 255, 163, 0.1);
+      --success-border: rgba(0, 255, 163, 0.3);
+
+      --danger: #ff3366;
+      --danger-bg: rgba(255, 51, 102, 0.1);
+      --danger-border: rgba(255, 51, 102, 0.3);
+
+      --warning: #ffaa00;
+      --warning-bg: rgba(255, 170, 0, 0.1);
+      --warning-border: rgba(255, 170, 0, 0.3);
+
+      /* Brand Gradients */
+      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-secondary: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --gradient-success: linear-gradient(135deg, #00ffa3 0%, #03dac6 100%);
+      --gradient-danger: linear-gradient(135deg, #ff3366 0%, #ff6b9d 100%);
+      --gradient-cyber: linear-gradient(135deg, #00f5ff 0%, #0080ff 50%, #8000ff 100%);
+
+      /* Shadows */
+      --shadow-small: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-medium: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-large: 0 20px 60px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 40px rgba(79, 172, 254, 0.3);
+      --shadow-success-glow: 0 0 30px rgba(0, 255, 163, 0.4);
+      --shadow-danger-glow: 0 0 30px rgba(255, 51, 102, 0.4);
+
+      /* Transitions */
+      --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+      --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    /* ===== BASE RESET & SETUP ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      /* Mobile dynamic vh fix: fallback to 100dvh when supported */
+      height: -webkit-fill-available;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+      min-height: 100dvh;
+      min-height: calc(var(--vh, 1vh) * 100);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Animated Background (lighter on phones) */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at top, rgba(79, 172, 254, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse at bottom left, rgba(102, 126, 234, 0.06) 0%, transparent 70%),
+        radial-gradient(ellipse at bottom right, rgba(118, 75, 162, 0.06) 0%, transparent 70%);
+      z-index: -2;
+    }
+
+    /* Cyber Grid Pattern */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79, 172, 254, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79, 172, 254, 0.02) 1px, transparent 1px);
+      background-size: 100px 100px;
+      z-index: -1;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove { 0% { transform: translate(0,0) } 100% { transform: translate(100px,100px) } }
+
+    /* ===== UTILITY CLASSES ===== */
+    .glass-surface {
+      background: var(--glass-primary);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-primary);
+      will-change: transform;
+    }
+
+    .glass-elevated {
+      background: var(--glass-secondary);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .cyber-glow { position: relative; overflow: hidden; }
+    .cyber-glow::before {
+      content: '';
+      position: absolute; inset: -2px;
+      background: var(--gradient-cyber);
+      border-radius: inherit;
+      z-index: -1; opacity: 0; transition: opacity .3s ease;
+    }
+    .cyber-glow:hover::before { opacity: .25; }
+
+    .mono { font-family: 'JetBrains Mono','Menlo','Monaco',monospace; font-variant-numeric: tabular-nums; }
+
+    /* ===== LOGIN PAGE ===== */
+    #login-page {
+      min-height: 100dvh;
+      min-height: calc(var(--vh, 1vh) * 100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 28px;
+      padding: 44px 36px;
+      position: relative;
+      box-shadow: var(--shadow-large);
+      animation: containerFloat 6s ease-in-out infinite;
+      overflow: hidden;
+      contain: content;
+    }
+
+    @keyframes containerFloat {
+      0%,100% { transform: translateY(0) rotate(0) }
+      33% { transform: translateY(-6px) rotate(.4deg) }
+      66% { transform: translateY(4px) rotate(-.4deg) }
+    }
+
+    .container::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--gradient-cyber);
+      opacity: .09; z-index: -1;
+      animation: gradientShift 8s ease-in-out infinite;
+    }
+    @keyframes gradientShift { 0%,100% { filter: hue-rotate(0) } 50% { filter: hue-rotate(90deg) } }
+
+    .badge {
+      position: absolute; top: 22px; right: 22px;
+      background: var(--gradient-cyber); color: var(--text-primary);
+      padding: 10px 16px; border-radius: 22px; font-size: 10px; font-weight: 900;
+      letter-spacing: 1.8px; text-transform: uppercase; box-shadow: var(--shadow-glow);
+      animation: badgePulse 3s ease-in-out infinite;
+    }
+    @keyframes badgePulse { 0%,100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.04) rotate(2deg) } }
+    .badge::before { content: '⚡'; margin-right: 6px; }
+
+    .header { text-align: center; margin-bottom: 28px; position: relative; }
+    .logo {
+      width: 96px; height: 96px; margin: 0 auto 18px; border-radius: 24px;
+      background: var(--gradient-cyber); display:flex; align-items:center; justify-content:center;
+      color: var(--text-primary); font-size: 40px; box-shadow: var(--shadow-glow); position: relative; overflow:hidden;
+      animation: logoSpin 10s linear infinite;
+    }
+    @keyframes logoSpin { 0%{transform: rotate(0)} 100%{transform: rotate(360deg)} }
+
+    h1 {
+      font-size: 34px; font-weight: 900; margin-bottom: 8px; letter-spacing: -1px;
+      background: var(--gradient-cyber); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .subtitle { font-size: 16px; color: var(--text-secondary); font-weight: 500; letter-spacing: .4px; opacity: .95; }
+
+    /* ===== PREMIUM FORM ELEMENTS ===== */
+    .form-group { margin: 22px 0 18px; position: relative; }
+    label {
+      display:block; font-size: 12px; font-weight: 800; margin-bottom: 10px;
+      color: var(--text-accent); text-transform: uppercase; letter-spacing: .8px;
+    }
+    input {
+      width: 100%; padding: 18px 18px; border: 2px solid var(--border-primary); border-radius: 16px;
+      font-size: 16px; font-weight: 500; background: var(--glass-primary); color: var(--text-primary);
+      transition: var(--transition-smooth); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      touch-action: manipulation;
+    }
+    input::placeholder { color: var(--text-muted); opacity: .7; }
+    input:focus { outline: none; border-color: var(--border-accent); background: var(--glass-secondary); box-shadow: var(--shadow-glow); }
+
+    button {
+      width: 100%; padding: 18px 22px; border: none; border-radius: 16px; font-size: 15px; font-weight: 900; cursor: pointer;
+      background: var(--gradient-cyber); color: var(--text-primary); box-shadow: var(--shadow-glow);
+      transition: var(--transition-smooth); position: relative; overflow: hidden; text-transform: uppercase; letter-spacing: 1px;
+      touch-action: manipulation;
+    }
+    button::before {
+      content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent); transition: left .6s ease;
+    }
+    button:active { transform: translateY(-1px) scale(.995); }
+    button:disabled { opacity: .75; cursor: not-allowed; }
+
+    /* ===== PREMIUM BANNERS ===== */
+    .banner {
+      margin-top: 14px; border-radius: 14px; padding: 14px 16px; font-size: 13px; font-weight: 700; display: none; position: relative;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .banner.info { background: var(--glass-secondary); color: var(--text-accent); border: 1px solid var(--border-accent); box-shadow: 0 0 18px rgba(79,172,254,.18) }
+    .banner.info::before { content:'💎'; margin-right: 10px; }
+    .banner.error { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); box-shadow: var(--shadow-danger-glow); }
+    .banner.error::before { content:'⚠️'; margin-right: 10px; }
+
+    /* ===== TIMER & SUCCESS CONTENT ===== */
+    #timer {
+      margin-top: 14px; font-size: 15px; color: var(--text-primary); padding: 14px; background: var(--glass-secondary);
+      border-radius: 14px; text-align: center; border: 1px solid var(--border-secondary); font-weight: 800;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow-medium);
+    }
+    #content {
+      display: none; margin-top: 18px; padding: 22px; background: var(--glass-secondary); border-radius: 18px; text-align:center;
+      border: 1px solid var(--success-border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: var(--shadow-success-glow);
+    }
+    .success-icon { color: var(--success); font-size: 44px; margin-bottom: 14px; }
+
+    /* ===== ULTRA PREMIUM FOOTER ===== */
+    .footer {
+      margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border-primary); text-align:center; font-size: 11px; font-weight: 900;
+      letter-spacing: 2px; text-transform: uppercase; position: relative; background: var(--gradient-cyber); background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent; animation: footerShine 4s ease-in-out infinite;
+    }
+    .footer::before { content:''; position:absolute; top:-1px; left:50%; transform: translateX(-50%); width: 80px; height: 2px; background: var(--gradient-cyber); border-radius: 2px; }
+    @keyframes footerShine { 0%,100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
+
+    /* ===== VIEWER PAGE ===== */
+    #viewer-page {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      min-height: calc(var(--vh, 1vh) * 100);
+    }
+
+    .back-button {
+      width: auto; margin-bottom: 18px; padding: 12px 16px; background: var(--gradient-primary); color: #fff; border: none; border-radius: 14px;
+      font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .8px; box-shadow: var(--shadow-medium);
+      touch-action: manipulation;
+    }
+
+    .viewer-header { display:flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin-bottom: 18px; padding: 0; }
+    .viewer-header h2 { font-size: 28px; font-weight: 900; margin: 0; letter-spacing: -1.5px; background: var(--gradient-cyber); -webkit-background-clip: text; background-clip:text; color: transparent; }
+    .muted { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
+
+    /* ===== PREMIUM VIEWER BOXES ===== */
+    .viewer-box {
+      width: 100%; border-radius: 18px; padding: 20px; margin: 16px 0; box-shadow: var(--shadow-medium); transition: var(--transition-smooth);
+    }
+    .viewer-box:hover { transform: translateY(-1px); box-shadow: var(--shadow-large); }
+    .viewer-rule { font-size: 15px; color: var(--text-primary); line-height: 1.7; font-weight: 500; }
+    .viewer-rule strong { color: var(--text-accent); font-weight: 800; }
+    .viewer-src { font-size: 12px; color: var(--text-muted); margin-top: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; font-family: 'JetBrains Mono', monospace; }
+
+    .viewer-toolbar { display:flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .viewer-button {
+      padding: 10px 14px; border: 1px solid var(--border-secondary); border-radius: 12px; background: var(--glass-secondary); color: var(--text-primary);
+      cursor: pointer; font-weight: 800; font-size: 12px; transition: var(--transition-smooth); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      display: inline-flex; align-items: center; gap: 8px; letter-spacing: .5px; touch-action: manipulation;
+    }
+
+    .viewer-stat { margin-top: 12px; font-size: 14px; color: var(--text-primary); font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+
+    /* ===== CYBER PILLS ===== */
+    .pill {
+      display:inline-block; padding: 6px 12px; border-radius: 20px; font-weight: 900; font-size: 11px; border: 2px solid; text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; position: relative; overflow: hidden; transition: var(--transition-smooth);
+    }
+    .pill.big   { color: var(--success); border-color: var(--success); background: var(--success-bg); box-shadow: 0 0 16px rgba(0,255,163,.28); }
+    .pill.small { color: var(--danger);  border-color: var(--danger);  background: var(--danger-bg);  box-shadow: 0 0 16px rgba(255,51,102,.28); }
+    .win  { color: var(--success); font-weight: 900; text-shadow: 0 0 10px rgba(0,255,163,.5); }
+    .lose { color: var(--danger);  font-weight: 900; text-shadow: 0 0 10px rgba(255,51,102,.5); }
+
+    /* ===== TABLE ===== */
+    .table-wrap {
+      width: 100%; border-radius: 18px; overflow: auto; /* scroll on small screens */
+      border: 1px solid var(--border-secondary);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-large); margin-top: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-gutter: stable both-edges;
+    }
+    .viewer-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 700px; }
+    .viewer-table th {
+      position: sticky; top: 0; z-index: 2;
+      padding: 14px 10px; border-bottom: 2px solid var(--border-secondary); text-align: left; font-size: 11px; font-weight: 900; color: var(--text-accent);
+      background: var(--glass-tertiary); text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace;
+    }
+    .viewer-table td {
+      padding: 14px 10px; border-bottom: 1px solid var(--border-primary); text-align: left; font-size: 13px; font-weight: 600; color: var(--text-primary);
+    }
+    .viewer-table tr:hover td { background: var(--glass-secondary); }
+
+    .viewer-table col.issue { width: 38%; }
+    .viewer-table col.num    { width: 10%; }
+    .viewer-table col.actual { width: 20%; }
+    .viewer-table col.pred   { width: 16%; }
+    .viewer-table col.res    { width: 8%;  }
+    .viewer-table col.prem   { width: 8%;  }
+
+    /* ===== FLOATING CENTER CONTROLS ===== */
+    .center-controls {
+      position: fixed;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      z-index: 6000; pointer-events: none;
+    }
+    .control-btn {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 12px; justify-content: center;
+      padding: 16px 22px; border: none; border-radius: 18px; background: var(--gradient-cyber); color: var(--text-primary);
+      font-weight: 900; font-size: 13px; box-shadow: var(--shadow-glow); white-space: nowrap; cursor: pointer; transition: var(--transition-smooth);
+      text-transform: uppercase; letter-spacing: 1px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      touch-action: manipulation;
+    }
+    .control-btn:active { transform: scale(.98); }
+    #btnToCk, #btnToView { display: none; }
+
+    /* ===== SITE OVERLAY (covers whole phone) ===== */
+    #site-page {
+      display: none; position: fixed; inset: 0; background: var(--bg-primary); z-index: 5000;
+      min-height: 100dvh; min-height: calc(var(--vh, 1vh) * 100);
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+    }
+    #site-frame {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: none; border-radius: 0;
+      background: #000;
+    }
+    #site-hint {
+      position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: var(--glass-secondary); color: var(--text-accent); border: 1px solid var(--border-accent);
+      padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; display: none;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .container { padding: 32px 22px; max-width: 460px; }
+      h1 { font-size: 28px; }
+      .logo { width: 84px; height: 84px; font-size: 34px; }
+      .viewer-header h2 { font-size: 24px; }
+      .viewer-box { padding: 18px; }
+      .control-btn { padding: 14px 18px; font-size: 12px; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 26px 18px; max-width: 420px; }
+      .viewer-table th, .viewer-table td { padding: 12px 8px; font-size: 12px; }
+      .control-btn span { display: none; }
+      .control-btn { padding: 14px; border-radius: 50%; width: 56px; height: 56px; }
+    }
+
+    /* ===== LOADING SWEEP ===== */
+    .loading { position: relative; overflow: hidden; }
+    .loading::after {
+      content: ''; position: absolute; inset: 0; left: -100%;
+      background: linear-gradient(90deg, transparent, rgba(79,172,254,.28), transparent);
+      animation: loadingSweep 1.8s infinite;
+    }
+    @keyframes loadingSweep { 0%{left:-100%} 100%{left:100%} }
+
+    *:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(79,172,254,.5); }
+
+    /* Reduce motion for low-end phones */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* Scrollbar (optional) */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--glass-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--gradient-cyber); border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <!-- Login -->
+  <div id="login-page">
+    <div class="container glass-elevated cyber-glow">
+      <div class="badge">PREMIUM</div>
+
+      <div class="header">
+        <div class="logo"><i class="fas fa-robot"></i></div>
+        <h1>CK AI PREDICTION</h1>
+        <div class="subtitle">Intelligent Forecast System</div>
+      </div>
+
+      <div class="form-group">
+        <label for="keyInput">Access Key</label>
+        <input type="text" id="keyInput" placeholder="Enter your premium access key" autocomplete="one-time-code" inputmode="latin-prose" maxlength="64">
+      </div>
+
+      <button id="btnActivate" onclick="activateKey()">
+        <i class="fas fa-key"></i> ACTIVATE ACCESS
+      </button>
+
+      <div id="loginInfo" class="banner info" role="status"></div>
+      <div id="loginErr" class="banner error" role="alert"></div>
+
+      <div id="timer" aria-live="polite"></div>
+
+      <div id="content" aria-hidden="true">
+        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <div style="margin-bottom:14px;font-weight:900;font-size:18px;color:var(--text-primary);">Premium Access Granted!</div>
+        <button onclick="showPredictionPage()" style="background:var(--gradient-success);letter-spacing:1px;">
+          <i class="fas fa-chart-line"></i> VIEW PREDICTIONS
+        </button>
+      </div>
+
+      <div class="footer">⚡ CREDITS BY PYAUNGGYI ⚡</div>
+    </div>
+  </div>
+
+  <!-- Viewer -->
+  <div id="viewer-page">
+    <button class="back-button" onclick="goBackToLogin()"><i class="fas fa-arrow-left"></i> Back to Login</button>
+
+    <div class="viewer-header">
+      <h2>(CK)Lottery Tricks Ai Perdition V2.3</h2>
+      <span class="muted" id="meta">Waiting for broadcaster…</span>
+    </div>
+
+    <div class="viewer-box glass-elevated">
+      <div class="viewer-rule">
+        <strong>သိထားသင့်တဲ့အချက်</strong><br>
+        • View Button နဲ Ck Lottery Button ကိုနိပ်ပြီး Site နဲ Prediction ကို အချိန်အပြောင်း လုပ်လို့ရပါတယ်<ညဘက်ကစားရင် ဇတတ်နိုင်တယ်သတိထားပါ>
+
+      </div>
+      <div class="viewer-src" id="patternSrc">Pattern source: loading…</div>
+    </div>
+
+    <div class="viewer-box glass-elevated" id="nextBox" style="display:none">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <div><strong>Next Issue:</strong> <span id="nextIssue" class="mono"></span></div>
+        <div><strong>Next Prediction:</strong> <span id="nextPred" class="pill"></span>
+          <span class="muted" style="margin-left:10px;">Rule: 0–4 = Small, 5–9 = Big</span>
+        </div>
+      </div>
+      <div class="viewer-stat" id="statLine"></div>
+      <div class="viewer-toolbar">
+        <button class="viewer-button" id="btnCsv"><i class="fas fa-download"></i> Download CSV</button>
+        <button class="viewer-button" id="btnJson"><i class="fas fa-download"></i> Download JSON</button>
+      </div>
+    </div>
+
+    <div class="table-wrap glass-elevated">
+      <table class="viewer-table">
+        <colgroup>
+          <col class="issue"><col class="num"><col class="actual"><col class="pred"><col class="res"><col class="prem">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Issue</th>
+            <th>Number</th>
+            <th>Actual (0–4 Small, 5–9 Big)</th>
+            <th>Predicted</th>
+            <th>Win / Lose</th>
+            <th>Premium</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="6" style="text-align:center;color:var(--text-muted);font-style:italic;">No data yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CK Lottery overlay -->
+  <div id="site-page" aria-label="CK Lottery Website">
+    <iframe id="site-frame" src="about:blank" title="CK Lottery" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+    <div id="site-hint">If the site doesn’t show here, tap again to open in a new tab.</div>
+  </div>
+
+  <!-- Center controls (always centered for phone) -->
+  <div class="center-controls" aria-live="polite">
+    <button id="btnToCk" class="control-btn" onclick="gotoCk()" aria-label="Go to CK Lottery">
+      <i class="fa-solid fa-up-right-from-square"></i><span>CK Lottery To</span>
+    </button>
+    <button id="btnToView" class="control-btn" onclick="gotoView()" aria-label="Go back to Viewer">
+      <i class="fa-solid fa-arrow-left"></i><span>View To</span>
+    </button>
+  </div>
+
+  <script>
+    /* ===== Mobile 100vh fix (safe for iOS/Android) ===== */
+    function setVhUnit() {
+      const vh = window.visualViewport ? window.visualViewport.height * 0.01 : window.innerHeight * 0.01;
+      document.documentElement.style.setProperty('--vh', `${vh}px`);
+    }
+    setVhUnit();
+    window.addEventListener('resize', setVhUnit);
+    window.addEventListener('orientationchange', setVhUnit);
+
+    /* ===== Firebase Configs (Compat v10) ===== */
+    const firebaseConfigLogin = {
+      apiKey: "AIzaSyAy3QvFmhKiOX38MZiINfZq2yYXGhb7uL8",
+      authDomain: "ck-adm.firebaseapp.com",
+      databaseURL: "https://ck-adm-default-rtdb.europe-west1.firebasedatabase.app/",
+      projectId: "ck-adm",
+      storageBucket: "ck-adm.appspot.com",
+      messagingSenderId: "192822942347",
+      appId: "1:192822942347:web:f27eee393e16c84544528e"
+    };
+    const firebaseConfigViewer = {
+      apiKey: "AIzaSyDj6z3O91NnlQ1zVdripiGhqQMsQhR4_ak",
+      authDomain: "ck30-35e97.firebaseapp.com",
+      databaseURL: "https://ck30-35e97-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "ck30-35e97",
+      storageBucket: "ck30-35e97.firebasestorage.app",
+      messagingSenderId: "625630152314",
+      appId: "1:625630152314:web:c035009eec389371b51dc3",
+      measurementId: "G-6Z7DYPKHR2"
+    };
+
+    const appLogin  = firebase.initializeApp(firebaseConfigLogin, "loginApp");
+    const appViewer = firebase.initializeApp(firebaseConfigViewer, "viewerApp");
+    const dbLogin   = appLogin.database();
+    const dbViewer  = appViewer.database();
+
+    /* ===== Globals ===== */
+    let expireTime = parseInt(localStorage.getItem('expireTime')) || 0;
+    let timerInterval;
+    let computedRows = [];
+    let headerInfo = { nextIssue:"", nextPrediction:"" };
+    let ACTIVE_PATTERN = [];
+    let PATTERN_SOURCE = "";
+    const CK_URL = "https://www.cklottery.top/#/register?invitationCode=81487219676"; // HTTPS for iframe on HTTPS pages
+    let siteLoaded = false;
+    let iframeLoadTimer = null;
+
+    /* ===== UI helpers (login banners) ===== */
+    function showInfo(msg){ const el=document.getElementById('loginInfo'); el.textContent=msg; el.style.display='block'; document.getElementById('loginErr').style.display='none'; }
+    function showErr(msg){ const el=document.getElementById('loginErr'); el.textContent=msg; el.style.display='block'; document.getElementById('loginInfo').style.display='none'; }
+    function clearBanners(){ document.getElementById('loginInfo').style.display='none'; document.getElementById('loginErr').style.display='none'; }
+
+    /* ===== Login Flow ===== */
+    async function activateKey(){
+      clearBanners();
+      const keyEl = document.getElementById('keyInput');
+      const btn   = document.getElementById('btnActivate');
+      const key   = (keyEl.value||"").trim().toUpperCase();
+      if(!key){ showErr("Please enter a key."); keyEl.focus(); return; }
+      if(!navigator.onLine){ showErr("You appear to be offline."); return; }
+
+      const old = btn.innerHTML;
+      btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> VERIFYING...';
+      btn.disabled=true; btn.classList.add('loading');
+      keyEl.disabled=true;
+
+      try{
+        const snap = await dbLogin.ref('keys/'+key).get();
+        if(!snap.exists()){ showErr("Invalid Key."); return; }
+        const data = snap.val()||{};
+        if(data.used){ showErr("This key is already used!"); return; }
+        const minutes = Number(data.duration||0);
+        if(!minutes){ showErr("Key has no duration set."); return; }
+
+        const extra = minutes*60*1000;
+        expireTime = Math.max(Date.now(), expireTime) + extra;
+        localStorage.setItem('expireTime', expireTime);
+        await dbLogin.ref('keys/'+key).update({ used:true });
+
+        document.getElementById('content').style.display='block';
+        document.getElementById('content').setAttribute('aria-hidden','false');
+        showInfo(`Key Activated! Added ${minutes} minutes.`);
+        startSession();
+      }catch(err){
+        console.error(err);
+        showErr("Connection error. Please try again.");
+      }finally{
+        btn.innerHTML=old; btn.disabled=false; btn.classList.remove('loading');
+        keyEl.disabled=false;
+      }
+    }
+
+    function startSession(){
+      if(timerInterval) clearInterval(timerInterval);
+      updateTimer();
+      timerInterval=setInterval(updateTimer,1000);
+    }
+
+    function updateTimer(){
+      const remaining = expireTime - Date.now();
+      const timerEl = document.getElementById('timer');
+      if(remaining<=0){
+        clearInterval(timerInterval); localStorage.removeItem('expireTime');
+        gotoView();
+        document.getElementById('viewer-page').style.display='none';
+        document.getElementById('login-page').style.display='flex';
+        timerEl.innerHTML='⏰ <span class="mono">Premium expired</span>';
+        document.getElementById('content').style.display='none';
+        document.getElementById('btnToCk').style.display='none';
+        document.getElementById('btnToView').style.display='none';
+        return;
+        }
+      const h=Math.floor(remaining/3600000), m=Math.floor((remaining%3600000)/60000), s=Math.floor((remaining%60000)/1000);
+      // Queue DOM update for smoothness
+      requestAnimationFrame(()=>{ timerEl.innerHTML=`⏳ Premium expires in: <span class="mono">${h}h ${m}m ${s}s</span>`; });
+    }
+
+    function showPredictionPage(){
+      if(Date.now() < expireTime){
+        document.getElementById('login-page').style.display='none';
+        document.getElementById('viewer-page').style.display='block';
+        // center buttons
+        document.getElementById('btnToCk').style.display='inline-flex';
+        document.getElementById('btnToView').style.display='none';
+        initializeViewer();
+      }else{
+        showErr("Your premium access has expired. Please activate a new key.");
+      }
+    }
+    function goBackToLogin(){
+      document.getElementById('viewer-page').style.display='none';
+      document.getElementById('login-page').style.display='flex';
+      document.getElementById('btnToCk').style.display='none';
+      document.getElementById('btnToView').style.display='none';
+    }
+
+    /* ===== Viewer Logic ===== */
+    function initializeViewer(){
+      const toBigIntSafe = (x)=>{ const s=String(x).replace(/\D/g,'')||"0"; try{return BigInt(s);}catch{return 0n;} };
+      const lastDigit = (n)=>{ const s=String(n).trim(); const ch=s[s.length-1]; const d=parseInt(ch,10); return Number.isNaN(d)?0:d; };
+      const classify = (num)=> (lastDigit(num)>=5 ? "BIG" : "SMALL");
+      const pillClass = (v)=> v==="BIG" ? "pill big" : "pill small";
+      const modBI = (a,m)=>{ const mm=BigInt(m); let r=a%mm; if(r<0) r+=mm; return r; };
+
+      function generateMasterPattern(master="ladder",minLen=120){
+        let seq=[]; const pushMany=(val,n)=>{ for(let i=0;i<n;i++) seq.push(val); };
+        if(master==="zigzag"){ for(let i=0;i<minLen;i++) seq.push(i%2===0 ? "BIG" : "SMALL"); }
+        else if(master==="blockmix"){
+          const blocks=[["BIG",2],["SMALL",2],["BIG",3],["SMALL",3],["BIG",2],["SMALL",4],["BIG",4],["SMALL",2],["BIG",3],["SMALL",2]];
+          while(seq.length<minLen){ for(const [v,n] of blocks) pushMany(v,n); } seq=seq.slice(0,minLen);
+        }else{
+          const ladder=[["BIG",3],["SMALL",2],["BIG",2],["SMALL",3],["BIG",4],["SMALL",2],["BIG",3],["SMALL",4]];
+          while(seq.length<minLen){ for(const [v,n] of ladder) pushMany(v,n); } seq=seq.slice(0,minLen);
+        }
+        return seq;
+      }
+      function parseCustomList(raw){
+        if(!raw) return null;
+        if(Array.isArray(raw)) return raw.map(s => String(s).toUpperCase());
+        if(typeof raw === "string") return raw.trim().split(/\s+/).map(s=>s.toUpperCase());
+        return null;
+      }
+      function applySettingsToPattern(settings){
+        const mode=(settings?.patternMode || "master").toLowerCase();
+        if(mode==="custom"){
+          const parsed=parseCustomList(settings?.customList);
+          if(parsed && parsed.length>0){ ACTIVE_PATTERN=parsed; PATTERN_SOURCE=`custom (${parsed.length})`; return; }
+        }
+        const master=(settings?.master || "ladder").toLowerCase();
+        ACTIVE_PATTERN=generateMasterPattern(master,240);
+        PATTERN_SOURCE=`master: ${master}`;
+      }
+      function showPatternSource(){
+        document.getElementById("patternSrc").textContent = `Pattern source: ${PATTERN_SOURCE}`;
+      }
+
+      const refData = dbViewer.ref("bigwin/default");
+      const refSettings = dbViewer.ref("settings");
+
+      refSettings.on("value",(snap)=>{ applySettingsToPattern(snap.val()); showPatternSource(); });
+
+      refData.on("value",(snap)=>{
+        const v=snap.val(); if(!v) return;
+
+        document.getElementById("meta").innerHTML = `
+          <span class="mono">Server time: ${v.serviceNowTime}</span> • 
+          Status: ${v.msg} (Code ${v.code}) • 
+          Published: ${v.publishedAt}
+        `;
+        showPatternSource();
+
+        let raw=[];
+        if(Array.isArray(v.list)) raw=v.list.filter(Boolean);
+        else if(v.list && typeof v.list==='object') raw=Object.values(v.list);
+
+        let list=raw.map(it=>{
+          const issueStr=String(it.issueNumber ?? it.issue ?? it.issue_no ?? "").trim();
+          const issueBI=toBigIntSafe(issueStr);
+          return {
+            issueStr,
+            issueBI,
+            number: it.number ?? it.result ?? it.openNumber ?? "",
+            colour: it.colour ?? it.color ?? "",
+            premium: it.premium ?? ""
+          };
+        }).filter(it => it.issueStr.length>0);
+
+        const tbody=document.getElementById("tbody");
+
+        if(list.length===0){
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);font-style:italic;">No data</td></tr>`;
+          document.getElementById("nextBox").style.display="none";
+          computedRows=[]; headerInfo={ nextIssue:"", nextPrediction:"" };
+          return;
+        }
+
+        // sort desc
+        list.sort((a,b)=>(b.issueBI>a.issueBI?1:(b.issueBI<a.issueBI?-1:0)));
+
+        // next prediction
+        const maxIssueBI=list[0].issueBI;
+        const nextIssueStr=(maxIssueBI+1n).toString();
+        const nextPredIdx=Number((maxIssueBI+1n) % BigInt(ACTIVE_PATTERN.length));
+        const nextPred=ACTIVE_PATTERN[nextPredIdx];
+        headerInfo={ nextIssue: nextIssueStr, nextPrediction: nextPred };
+
+        const nextBox=document.getElementById("nextBox");
+        nextBox.style.display="block";
+        document.getElementById("nextIssue").textContent=nextIssueStr;
+        const nextPredEl=document.getElementById("nextPred");
+        nextPredEl.textContent=nextPred; nextPredEl.className=pillClass(nextPred);
+
+        // build table rows in one go (faster on phones)
+        let win=0, lose=0; computedRows=[]; const len=ACTIVE_PATTERN.length;
+        let html = "";
+
+        for (let i=0; i<list.length; i++){
+          const item = list[i];
+          const actual=classify(item.number);
+          const idx=Number(item.issueBI % BigInt(len));
+          const predicted=ACTIVE_PATTERN[idx];
+          const isWin=(predicted===actual);
+          if(isWin) win++; else lose++;
+
+          computedRows.push({
+            issue:item.issueStr,
+            number:String(item.number),
+            actual, predicted,
+            result:isWin?"Win":"Lose",
+            premium:String(item.premium??"")
+          });
+
+          html += `
+            <tr>
+              <td class="mono">${item.issueStr}</td>
+              <td class="mono">${item.number}</td>
+              <td><span class="${pillClass(actual)}">${actual}</span></td>
+              <td><span class="${pillClass(predicted)}">${predicted}</span></td>
+              <td class="${isWin?'win':'lose'}">${isWin?'Win':'Lose'}</td>
+              <td>${item.premium??""}</td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = html;
+
+        const winRate = (win + lose > 0) ? Math.round((win / (win + lose)) * 100) : 0;
+        document.getElementById("statLine").innerHTML =
+          `<span class="mono">History — Win: <strong>${win}</strong>, Lose: <strong>${lose}</strong>, Win Rate: <strong>${winRate}%</strong></span>`;
+      });
+
+      // exporters
+      document.getElementById("btnCsv").addEventListener("click", ()=>{
+        const header = `Pattern Source,${PATTERN_SOURCE}\nNext Issue,${headerInfo.nextIssue}\nNext Prediction,${headerInfo.nextPrediction}\n\n`;
+        const cols = ["Issue","Number","Actual","Predicted","Win/Lose","Premium"];
+        const rows = computedRows.map(r => [r.issue,r.number,r.actual,r.predicted,r.result,r.premium].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(","));
+        const csv = header + cols.join(",") + "\n" + rows.join("\n");
+        const blob = new Blob([csv], { type:"text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a=document.createElement("a"); a.href=url; a.download=`prediction_${Date.now()}.csv`; document.body.appendChild(a); a.click();
+        URL.revokeObjectURL(url); a.remove();
+      });
+
+      document.getElementById("btnJson").addEventListener("click", ()=>{
+        const payload = { meta:{ patternSource:PATTERN_SOURCE, ...headerInfo }, rows:computedRows };
+        const json = JSON.stringify(payload,null,2);
+        const blob = new Blob([json], { type:"application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a=document.createElement("a"); a.href=url; a.download=`prediction_${Date.now()}.json`; document.body.appendChild(a); a.click();
+        URL.revokeObjectURL(url); a.remove();
+      });
+    }
+
+    /* ===== Center "TO" Buttons ===== */
+    function gotoCk(){
+      if(!(expireTime && Date.now()<expireTime)) return;
+      document.getElementById('viewer-page').style.display='none';
+      document.getElementById('site-page').style.display='block';
+      document.getElementById('btnToCk').style.display='none';
+      document.getElementById('btnToView').style.display='inline-flex';
+
+      const frame = document.getElementById('site-frame');
+      const hint  = document.getElementById('site-hint');
+
+      // Load inside iframe if allowed; otherwise hint + open in new tab fallback
+      if(!siteLoaded){
+        siteLoaded = true;
+        frame.src = CK_URL;
+
+        // Mark loaded
+        frame.addEventListener('load', () => {
+          clearTimeout(iframeLoadTimer);
+          hint.style.display = 'none';
+        }, { once: true });
+
+        // If not loaded in time (likely x-frame-options), show hint + open tab
+        iframeLoadTimer = setTimeout(() => {
+          hint.style.display = 'block';
+          try { window.open(CK_URL, '_blank'); } catch {}
+        }, 1800);
+      }
+    }
+    function gotoView(){
+      document.getElementById('site-page').style.display='none';
+      document.getElementById('viewer-page').style.display='block';
+      document.getElementById('btnToView').style.display='none';
+      document.getElementById('btnToCk').style.display='inline-flex';
+    }
+
+    /* ===== Auto-login if session is still valid ===== */
+    if(expireTime && Date.now() < expireTime){
+      startSession();
+      document.getElementById('content').style.display='block';
+      document.getElementById('content').setAttribute('aria-hidden','false');
+    }
+
+    /* ===== Keyboard Support ===== */
+    document.getElementById('keyInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        activateKey();
+      }
+    });
+
+    /* ===== Enhanced Error Handling ===== */
+    window.addEventListener('error', function(e) {
+      console.error('Runtime error:', e.error);
+      showErr('An unexpected error occurred. Please refresh and try again.');
+    });
+
+    /* ===== Online/Offline Detection ===== */
+    window.addEventListener('online', function() {
+      clearBanners();
+      showInfo('Connection restored. You can now activate keys.');
+      setTimeout(() => clearBanners(), 2500);
+    });
+    window.addEventListener('offline', function() {
+      showErr('You are currently offline. Some features may not work.');
+    });
+  </script>
+</body>
+</html>
